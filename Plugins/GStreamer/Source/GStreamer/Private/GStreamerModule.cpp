@@ -21,11 +21,28 @@ public:
 
 static FString GetGstRoot()
 {
+	// Priority: 1) Environment variable (for development), 2) Bundled ThirdParty (for distribution)
 	auto RootPath = FPlatformMisc::GetEnvironmentVariable(TEXT("GSTREAMER_1_0_ROOT_MSVC_X86_64"));
 	if (RootPath.IsEmpty())
 		RootPath = FPlatformMisc::GetEnvironmentVariable(TEXT("GSTREAMER_ROOT_X86_64"));
 	if (RootPath.IsEmpty())
 		RootPath = FPlatformMisc::GetEnvironmentVariable(TEXT("GSTREAMER_ROOT"));
+
+	// If no environment variable, use bundled GStreamer
+	if (RootPath.IsEmpty())
+	{
+		// Get plugin base directory and navigate to ThirdParty
+		FString PluginBaseDir = FPaths::Combine(FPaths::ProjectPluginsDir(), TEXT("GStreamer"));
+		if (!FPaths::DirectoryExists(PluginBaseDir))
+		{
+			// Try engine plugins directory
+			PluginBaseDir = FPaths::Combine(FPaths::EnginePluginsDir(), TEXT("GStreamer"));
+		}
+
+		RootPath = FPaths::Combine(PluginBaseDir, TEXT("ThirdParty"), TEXT("GStreamer"), TEXT("Win64"));
+		UE_LOG(LogGStreamer, Display, TEXT("Using bundled GStreamer at: \"%s\""), *RootPath);
+	}
+
 	return RootPath;
 }
 
@@ -63,7 +80,7 @@ void FGStreamerModule::StartupModule()
 	}
 	else
 	{
-		UE_LOG(LogGStreamer, Error, TEXT("GSTREAMER_ROOT not found"));
+		UE_LOG(LogGStreamer, Error, TEXT("GSTREAMER_ROOT not found. Checked environment variables and bundled path."));
 	}
 #endif
 
