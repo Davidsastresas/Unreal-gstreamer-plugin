@@ -18,3 +18,18 @@ Also set texture format to:
 ```
 RTF RGBA8 **SRGB**
 ```
+
+### Update 24 January 2025 - Optimized Pipeline for Windows 11
+
+The following pipeline works amazingly well on Windows 11, with improved latency and stability:
+
+```
+appsrc name=src is-live=true do-timestamp=true format=time block=false caps=video/x-raw,width=(int)1280,height=(int)720,format=(string)BGRA,framerate=(fraction)30/1 ! queue max-size-buffers=2 leaky=downstream ! videoconvert ! x264enc tune=zerolatency speed-preset=ultrafast bitrate=4000 ! rtph264pay config-interval=1 ! udpsink host=127.0.0.1 port=5600 sync=false async=false
+```
+
+**Key improvements over the basic pipeline:**
+- `is-live=true do-timestamp=true format=time block=false` - Better live streaming behavior, non-blocking
+- `queue max-size-buffers=2 leaky=downstream` - Prevents buffer buildup, drops old frames if needed
+- `speed-preset=ultrafast bitrate=4000` - Fast encoding with good quality balance
+- `config-interval=1` - Sends SPS/PPS with every keyframe for better stream recovery
+- `async=false` - Reduces latency in the UDP sink
