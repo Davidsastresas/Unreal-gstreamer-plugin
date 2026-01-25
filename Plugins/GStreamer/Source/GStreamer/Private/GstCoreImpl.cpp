@@ -1,8 +1,6 @@
+// GstInclude.h MUST be first to avoid GError naming conflict
+#include "GstInclude.h"
 #include "GstCoreImpl.h"
-
-
-#include <gst/gst.h>
-#include <gst/gstregistry.h>
 
 
 bool FGstCoreImpl::Init(const char* BinPath, const char* PluginPath)

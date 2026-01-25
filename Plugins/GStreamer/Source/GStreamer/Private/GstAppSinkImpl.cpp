@@ -1,9 +1,8 @@
+// GstInclude.h MUST be first to avoid GError naming conflict
+#include "GstInclude.h"
 #include "GstAppSinkImpl.h"
 #include "GstPipelineImpl.h"
 #include "GstSampleImpl.h"
-
-#include <gst/gst.h>
-#include <gst/video/video-format.h>
 
 #include <vector>
 #include <mutex>

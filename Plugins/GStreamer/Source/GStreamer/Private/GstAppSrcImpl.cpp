@@ -1,11 +1,8 @@
+// GstInclude.h MUST be first to avoid GError naming conflict
+#include "GstInclude.h"
 #include "GstAppSrcImpl.h"
 #include "GstPipelineImpl.h"
 #include "GstSampleImpl.h"
-
-
-#include <gst/gst.h>
-#include <gst/app/gstappsrc.h>
-
 
 #include <string>
 

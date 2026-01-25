@@ -1,9 +1,8 @@
+// GstInclude.h MUST be first to avoid GError naming conflict
+#include "GstInclude.h"
 #include "GstPipelineImpl.h"
 #include <string>
 #include <thread>
-
-
-#include <gst/gst.h>
 
 
 class FGstPipelineImpl : public IGstPipeline

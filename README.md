@@ -14,19 +14,13 @@ Tested with UE4 4.26, UE5 5.2 and GStreamer 1.18+
 
 ### Linux Support
 
-**Status: Currently Windows-only**
+**Status: Experimental**
 
-Linux support is not available when using Unreal Engine 5's binary distribution due to glibc header conflicts between UE5's bundled clang toolchain (targets CentOS 7) and modern Linux distributions (Ubuntu 22.04+, etc.).
+Linux support includes compatibility headers to work around glibc header conflicts between UE5's bundled clang toolchain (targets CentOS 7) and modern Linux distributions (Ubuntu 22.04+).
 
-**To enable Linux support**, you need one of these options:
+**Installation steps:**
 
-1. **Build UE5 from source** with the native toolchain (recommended)
-2. **Use native compiler** by setting environment variable before launching:
-   ```bash
-   export LINUX_USE_NATIVE_COMPILER=1
-   ```
-
-If building from source or using native toolchain, install dependencies:
+1. Install GStreamer development packages:
 ```bash
 sudo apt install libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev \
     libgstreamer-plugins-bad1.0-dev gstreamer1.0-plugins-base \
@@ -35,7 +29,18 @@ sudo apt install libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev \
     libunwind-dev
 ```
 
-Then add "Linux" to WhitelistPlatforms in GStreamer.uplugin.
+2. The plugin should build automatically with the binary UE5 distribution.
+
+**Troubleshooting:**
+
+If you encounter glibc-related compilation errors (e.g., `__glibc_clang_prereq is not defined`), try one of these options:
+
+1. **Use native compiler** by setting environment variable before launching:
+   ```bash
+   export LINUX_USE_NATIVE_COMPILER=1
+   ```
+
+2. **Build UE5 from source** with the native toolchain
 
 ### Running
 

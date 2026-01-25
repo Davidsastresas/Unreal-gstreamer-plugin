@@ -1,9 +1,7 @@
+// GstInclude.h MUST be first to avoid GError naming conflict
+#include "GstInclude.h"
 #include "GstSampleImpl.h"
 #include <memory.h>
-
-
-#include <gst/gst.h>
-#include <gst/video/video-format.h>
 
 
 class FGstSampleImpl : public IGstSample

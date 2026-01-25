@@ -3,6 +3,11 @@
 // IMPORTANT: Include UE headers FIRST to establish correct sysroot on Linux
 #include "CoreMinimal.h"
 
+// Include Linux compatibility defines for glibc when using GStreamer
+#if PLATFORM_LINUX
+#include "GstLinuxCompat.h"
+#endif
+
 // CONFIG
 
 #define GST_ENABLE_DEBUG_LOG

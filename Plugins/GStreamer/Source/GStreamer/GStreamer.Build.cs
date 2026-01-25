@@ -60,6 +60,12 @@ public class GStreamer : ModuleRules
             {
                 Console.WriteLine("Using system GStreamer on Linux");
 
+                // Add glibc compatibility defines for UE5's bundled clang
+                // These macros are expected by modern glibc headers but not provided
+                // by UE5's CentOS 7-based sysroot
+                PublicDefinitions.Add("__glibc_clang_prereq(a,b)=0");
+                PublicDefinitions.Add("__GLIBC_USE(F)=0");
+
                 // Add include paths using PublicSystemIncludePaths (uses -isystem)
                 // Only add GStreamer/GLib specific paths, not generic system paths
                 if (!string.IsNullOrEmpty(GstCflags))
@@ -79,7 +85,11 @@ public class GStreamer : ModuleRules
                     }
                 }
 
-                // Add library paths and libraries
+                // Add standard system library path (UE5's bundled linker may not search it by default)
+                PublicSystemLibraryPaths.Add("/usr/lib/x86_64-linux-gnu");
+                PublicSystemLibraryPaths.Add("/lib/x86_64-linux-gnu");
+
+                // Add library paths and libraries from pkg-config
                 foreach (string flag in GstLibs.Split(' '))
                 {
                     if (flag.StartsWith("-L"))
