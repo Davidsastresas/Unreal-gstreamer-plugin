@@ -1,9 +1,9 @@
 {
   "FileVersion": 3,
   "Version": 1,
-  "VersionName": "0.0.1",
+  "VersionName": "0.0.2",
   "FriendlyName": "GStreamer",
-  "Description": "",
+  "Description": "GStreamer media framework integration for Unreal Engine",
   "CreatedBy": "",
   "CreatedByURL": "",
   "DocsURL": "",

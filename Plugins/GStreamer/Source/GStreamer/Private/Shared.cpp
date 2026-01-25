@@ -1,6 +1,7 @@
 #include "Shared.h"
 #include "SharedUnreal.h"
 #include "HAL/PlatformProcess.h"
+#include "Misc/VarArgs.h"
 
 #include <stdarg.h>
 #include <stdio.h>
@@ -52,20 +53,20 @@ void GstLogA(const char* File, int Line, EGstVerbosity::Type Verbosity, const ch
 #endif
 }
 
-void GstLogW(const char* File, int Line, EGstVerbosity::Type Verbosity, const wchar_t* Format, ...)
+void GstLogT(const char* File, int Line, EGstVerbosity::Type Verbosity, const TCHAR* Format, ...)
 {
 #if !NO_LOGGING
 	if (Verbosity > _GstVerbosity)
 		return;
 
-	wchar_t Buffer[LOG_BUF_SIZE];
+	TCHAR Buffer[LOG_BUF_SIZE];
 	va_list Argptr;
 	va_start(Argptr, Format);
-	#if PLATFORM_WINDOWS
-		const int n = _vsnwprintf_s(Buffer, LOG_BUF_SIZE - 1, Format, Argptr);
-	#else
-		const int n = vswprintf(Buffer, LOG_BUF_SIZE - 1, Format, Argptr);
-	#endif
+#if PLATFORM_WINDOWS
+	const int n = _vsnwprintf_s(Buffer, LOG_BUF_SIZE - 1, Format, Argptr);
+#else
+	const int n = FCString::GetVarArgs(Buffer, LOG_BUF_SIZE - 1, Format, Argptr);
+#endif
 	va_end(Argptr);
 
 	if (n > 0)
@@ -76,7 +77,7 @@ void GstLogW(const char* File, int Line, EGstVerbosity::Type Verbosity, const wc
 #endif
 }
 
-void* SysLoadLibrary(const wchar_t* Name)
+void* SysLoadLibrary(const TCHAR* Name)
 {
 	return FPlatformProcess::GetDllHandle(Name);
 }

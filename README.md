@@ -4,11 +4,40 @@
 
 ## Getting Started
 
-Tested with UE4 4.26 and GStreamer 1.18.4
+Tested with UE4 4.26, UE5 5.2 and GStreamer 1.18+
 
-Download and install [GStreamer runtime and development packages](https://gstreamer.freedesktop.org/download/)
+### Windows Setup
 
-After Gstreamer install the GSTREAMER_1_0_ROOT_MSVC_X86_64 have to be set. On every computer the plugin need to run, gstreamer has to be installed!
+1. Download and install [GStreamer runtime and development packages](https://gstreamer.freedesktop.org/download/)
+2. Make sure the `GSTREAMER_1_0_ROOT_MSVC_X86_64` environment variable is set after installation (or use the bundled ThirdParty version)
+3. On every computer the plugin needs to run, GStreamer must be installed
+
+### Linux Support
+
+**Status: Currently Windows-only**
+
+Linux support is not available when using Unreal Engine 5's binary distribution due to glibc header conflicts between UE5's bundled clang toolchain (targets CentOS 7) and modern Linux distributions (Ubuntu 22.04+, etc.).
+
+**To enable Linux support**, you need one of these options:
+
+1. **Build UE5 from source** with the native toolchain (recommended)
+2. **Use native compiler** by setting environment variable before launching:
+   ```bash
+   export LINUX_USE_NATIVE_COMPILER=1
+   ```
+
+If building from source or using native toolchain, install dependencies:
+```bash
+sudo apt install libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev \
+    libgstreamer-plugins-bad1.0-dev gstreamer1.0-plugins-base \
+    gstreamer1.0-plugins-good gstreamer1.0-plugins-bad \
+    gstreamer1.0-plugins-ugly gstreamer1.0-libav gstreamer1.0-tools \
+    libunwind-dev
+```
+
+Then add "Linux" to WhitelistPlatforms in GStreamer.uplugin.
+
+### Running
 
 Launch project and hit play
 

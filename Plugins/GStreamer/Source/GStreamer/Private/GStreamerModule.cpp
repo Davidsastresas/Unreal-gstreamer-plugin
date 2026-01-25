@@ -82,6 +82,11 @@ void FGStreamerModule::StartupModule()
 	{
 		UE_LOG(LogGStreamer, Error, TEXT("GSTREAMER_ROOT not found. Checked environment variables and bundled path."));
 	}
+#elif PLATFORM_LINUX
+	// On Linux, use system GStreamer - paths are found automatically via pkg-config at build time
+	// Standard system paths: /usr/lib/x86_64-linux-gnu/gstreamer-1.0 for plugins
+	UE_LOG(LogGStreamer, Display, TEXT("Using system GStreamer on Linux"));
+	// BinPath and PluginPath can be empty - gst_init will find system libraries
 #endif
 
 	if (FGstCoreImpl::Init(TCHAR_TO_ANSI(*BinPath), TCHAR_TO_ANSI(*PluginPath)))
