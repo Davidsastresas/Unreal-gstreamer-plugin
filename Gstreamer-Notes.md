@@ -33,3 +33,31 @@ appsrc name=src is-live=true do-timestamp=true format=time block=false caps=vide
 - `speed-preset=ultrafast bitrate=4000` - Fast encoding with good quality balance
 - `config-interval=1` - Sends SPS/PPS with every keyframe for better stream recovery
 - `async=false` - Reduces latency in the UDP sink
+
+### Update 25 January 2025 - Linux/Vulkan Optimization
+
+On Linux with Vulkan, the GPU-to-CPU texture readback (`ReadSurfaceData`) is significantly slower than on Windows/DX12. This causes severe performance issues (2-3 fps) at high resolutions.
+
+**Key findings:**
+- The bottleneck is NOT the GStreamer encoding pipeline, but the Unreal Engine `ReadSurfaceData` call
+- Reducing resolution dramatically improves performance
+- Using NVIDIA hardware encoder (`nvh264enc`) instead of `x264enc` helps but doesn't solve the readback bottleneck
+
+**Linux-optimized pipeline (640x360 for good performance):**
+```
+appsrc name=src is-live=true do-timestamp=true format=time block=false caps=video/x-raw,width=(int)640,height=(int)360,format=(string)BGRA,framerate=(fraction)30/1 ! queue max-size-buffers=1 leaky=downstream ! videoconvert ! nvh264enc preset=low-latency zerolatency=true ! rtph264pay config-interval=1 ! udpsink host=127.0.0.1 port=5600 sync=false async=false
+```
+
+**Alternative resolutions to try:**
+- 960x540 - Good balance of quality and performance
+- 800x450 - Medium quality, better performance
+- 640x360 - Lower quality, best performance
+
+**Linux-specific engine settings:**
+A `Platforms/Linux/Config/LinuxEngine.ini` file was created to disable Lumen GI and Virtual Shadow Maps, which consume too much VRAM on Vulkan and caused GPU out-of-memory crashes.
+
+**Future optimization - GPU-side encoding:**
+To achieve 4K streaming on Linux, the plugin would need to be modified to keep textures on GPU and encode directly with NVENC without CPU readback. This requires:
+1. Using `FRHITexture2D` directly instead of `ReadSurfaceData`
+2. Passing GPU texture to NVENC via CUDA interop
+3. Significant refactoring of `GstAppSrcComponent`
