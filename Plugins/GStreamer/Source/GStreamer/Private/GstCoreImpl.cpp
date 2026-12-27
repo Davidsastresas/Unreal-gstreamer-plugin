@@ -17,7 +17,7 @@ bool FGstCoreImpl::Init(const char* BinPath, const char* PluginPath)
 	gst_registry_scan_path(registry, BinPath);
 	gst_registry_scan_path(registry, PluginPath);
 
-	return gst_is_initialized();
+	return gst_is_initialized() != FALSE;
 }
 
 void FGstCoreImpl::Deinit()
