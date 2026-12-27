@@ -2,6 +2,7 @@
 #include "RenderUtils.h"
 #include "TextureResource.h"
 #include "Async/Async.h"
+#include "Runtime/Launch/Resources/Version.h"
 
 #include "GstAppSinkImpl.h"
 #include "GstSampleImpl.h"
@@ -102,7 +103,12 @@ void FGstTexture::RenderCmd_UpdateTexture(IGstSample* Sample)
 	auto Tex = GetTextureObject();
 	if (Tex && Tex->GetResource())
 	{
+		// The global RHIUpdateTexture2D (implied immediate command list) is deprecated since UE 5.8.
+		#if (ENGINE_MAJOR_VERSION > 5) || (ENGINE_MAJOR_VERSION == 5 && ENGINE_MINOR_VERSION >= 6)
+		FRHICommandListExecutor::GetImmediateCommandList().UpdateTexture2D(
+		#else
 		RHIUpdateTexture2D(
+		#endif
 			Tex->GetResource()->GetTexture2DRHI(),
 			0,
 			FUpdateTextureRegion2D(0, 0, 0, 0, Sample->GetWidth(), Sample->GetHeight()),

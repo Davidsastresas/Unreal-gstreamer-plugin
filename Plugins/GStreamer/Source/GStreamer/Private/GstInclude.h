@@ -35,12 +35,22 @@
 #pragma clang diagnostic ignored "-Wmissing-noreturn"
 #endif
 
+#ifdef _MSC_VER
+// The GLib/GStreamer headers test undefined macros and cast function pointers; newer UE build settings make those errors.
+#pragma warning(push)
+#pragma warning(disable : 4668 4191)
+#endif
+
 // GStreamer core includes - these must come before UE headers!
 #include <gst/gst.h>
 #include <gst/gstregistry.h>
 #include <gst/video/video-format.h>
 #include <gst/app/gstappsrc.h>
 #include <gst/app/gstappsink.h>
+
+#ifdef _MSC_VER
+#pragma warning(pop)
+#endif
 
 #if GST_PLATFORM_LINUX
 #pragma clang diagnostic pop
