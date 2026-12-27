@@ -39,7 +39,9 @@ static FString GetGstRoot()
 			PluginBaseDir = FPaths::Combine(FPaths::EnginePluginsDir(), TEXT("GStreamer"));
 		}
 
-		RootPath = FPaths::Combine(PluginBaseDir, TEXT("ThirdParty"), TEXT("GStreamer"), TEXT("Win64"));
+		// Absolute, because AddDllDirectory() rejects relative paths and a packaged build's
+		// plugin directory is relative to the executable.
+		RootPath = FPaths::ConvertRelativePathToFull(FPaths::Combine(PluginBaseDir, TEXT("ThirdParty"), TEXT("GStreamer"), TEXT("Win64")));
 		UE_LOG(LogGStreamer, Display, TEXT("Using bundled GStreamer at: \"%s\""), *RootPath);
 	}
 
